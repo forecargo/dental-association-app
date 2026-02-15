@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}ダッシュボード{% endblock %}
+{% block content %}
+<h1>ダッシュボード</h1>
+
+{% if current_user.role == 'bank_admin' %}
+<div class="dashboard-grid">
+    <div class="card stat-card">
+        <div class="stat-number">{{ associations_count }}</div>
+        <div class="stat-label">歯科医師会</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-number">{{ dentists_count }}</div>
+        <div class="stat-label">歯科医</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-number">{{ pending_settlements|length }}</div>
+        <div class="stat-label">処理中の精算</div>
+    </div>
+</div>
+{% if pending_settlements %}
+<div class="card mt-2">
+    <h2>処理中の精算</h2>
+    <table>
+        <thead><tr><th>対象年月</th><th>歯科医師会</th><th>ステータス</th><th></th></tr></thead>
+        <tbody>
+        {% for s in pending_settlements %}
+        <tr>
+            <td>{{ s.year_month }}</td>
+            <td>{{ s.association_name }}</td>
+            <td><span class="badge badge-{{ s.status }}">{{ status_labels.get(s.status, s.status) }}</span></td>
+            <td><a href="{{ url_for('settlements.view_settlement', id=s.id) }}" class="btn btn-sm btn-primary">詳細</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% elif current_user.role == 'association_staff' %}
+<div class="dashboard-grid">
+    <div class="card stat-card">
+        <div class="stat-number">{{ association.name if association else '-' }}</div>
+        <div class="stat-label">所属歯科医師会</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-number">{{ dentists_count }}</div>
+        <div class="stat-label">所属歯科医</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-number">{{ pending_settlements|length }}</div>
+        <div class="stat-label">処理中の精算</div>
+    </div>
+</div>
+{% if pending_settlements %}
+<div class="card mt-2">
+    <h2>処理中の精算</h2>
+    <table>
+        <thead><tr><th>対象年月</th><th>ステータス</th><th></th></tr></thead>
+        <tbody>
+        {% for s in pending_settlements %}
+        <tr>
+            <td>{{ s.year_month }}</td>
+            <td><span class="badge badge-{{ s.status }}">{{ status_labels.get(s.status, s.status) }}</span></td>
+            <td>
+                {% if s.status in ('calculated', 'association_reviewing') %}
+                <a href="{{ url_for('settlements.approve_association', id=s.id) }}" class="btn btn-sm btn-primary">確認・承認</a>
+                {% else %}
+                <a href="{{ url_for('settlements.results', id=s.id) }}" class="btn btn-sm btn-secondary">結果</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% elif current_user.role == 'dentist' %}
+<div class="card">
+    <h2>最近の精算結果</h2>
+    {% if recent_results %}
+    <table>
+        <thead><tr><th>対象年月</th><th>歯科医師会</th><th class="number">診療報酬額</th><th class="number">控除合計</th><th class="number">最終振込額</th></tr></thead>
+        <tbody>
+        {% for r in recent_results %}
+        <tr>
+            <td><a href="{{ url_for('main.my_settlement_detail', period_id=r.settlement_period_id) }}">{{ r.year_month }}</a></td>
+            <td>{{ r.association_name }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.reward_amount) }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.total_deduction) }}</td>
+            <td class="number"><strong>{{ '{:,.0f}'.format(r.net_transfer_amount) }}</strong></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>精算結果はまだありません。</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

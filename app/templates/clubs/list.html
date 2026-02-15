@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}会一覧{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>会一覧（勉強会・ゴルフ会等）</h1>
+    {% if current_user.role == 'dentist' %}
+    <a href="{{ url_for('clubs.create_club') }}" class="btn btn-primary">新規作成</a>
+    {% endif %}
+</div>
+<div class="card">
+    <table>
+        <thead><tr><th>会名</th><th>歯科医師会</th><th>主宰者</th><th>状態</th><th></th></tr></thead>
+        <tbody>
+        {% for c in clubs %}
+        <tr>
+            <td><a href="{{ url_for('clubs.view_club', id=c.id) }}">{{ c.name }}</a></td>
+            <td>{{ c.association_name }}</td>
+            <td>{{ c.owner_name }}</td>
+            <td>{% if c.is_active %}有効{% else %}無効{% endif %}</td>
+            <td>
+                <a href="{{ url_for('clubs.view_club', id=c.id) }}" class="btn btn-sm btn-secondary">詳細</a>
+                {% if current_user.role == 'dentist' and current_user.dentist_id == c.owner_dentist_id %}
+                <a href="{{ url_for('clubs.edit_club', id=c.id) }}" class="btn btn-sm btn-warning">編集</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

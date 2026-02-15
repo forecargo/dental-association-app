@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}帳票出力{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>帳票出力: {{ period.association_name }} {{ period.year_month }}</h1>
+    <a href="{{ url_for('settlements.view_settlement', id=period.id) }}" class="btn btn-secondary">戻る</a>
+</div>
+
+<div class="card">
+    <h2>控除結果明細書（歯科医師会向け）</h2>
+    <p>全歯科医の控除結果一覧をPDFで出力します。</p>
+    {% if current_user.role in ('bank_admin', 'association_staff') %}
+    <a href="{{ url_for('reports.download_association_report', id=period.id) }}" class="btn btn-primary">PDFダウンロード</a>
+    {% endif %}
+</div>
+
+<div class="card mt-2">
+    <h2>歯科医個別控除結果（歯科医向け）</h2>
+    {% if current_user.role == 'dentist' %}
+    <a href="{{ url_for('reports.download_dentist_report', id=period.id, dentist_id=current_user.dentist_id) }}" class="btn btn-primary">自分のPDFダウンロード</a>
+    {% else %}
+    <table>
+        <thead><tr><th>コード</th><th>氏名</th><th class="number">最終振込額</th><th></th></tr></thead>
+        <tbody>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.dentist_code }}</td>
+            <td>{{ r.dentist_name }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.net_transfer_amount) }}</td>
+            <td><a href="{{ url_for('reports.download_dentist_report', id=period.id, dentist_id=r.dentist_id) }}" class="btn btn-sm btn-primary">PDF</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

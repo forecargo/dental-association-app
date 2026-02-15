@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}振込データ出力{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>振込データ出力: {{ period.association_name }} {{ period.year_month }}</h1>
+    <a href="{{ url_for('settlements.view_settlement', id=period.id) }}" class="btn btn-secondary">戻る</a>
+</div>
+
+<div class="card">
+    <p>ステータス: <span class="badge badge-{{ period.status }}">{{ status_labels.get(period.status, period.status) }}</span></p>
+    {% if period.status == 'bank_approved' %}
+    <form method="POST">
+        <button type="submit" class="btn btn-success" onclick="return confirm('全銀フォーマットの振込データを出力しますか？')">振込データ出力（全銀フォーマット）</button>
+    </form>
+    {% elif period.status == 'exported' %}
+    <p class="alert alert-success">振込データは出力済みです。</p>
+    {% else %}
+    <p class="alert alert-warning">振込データの出力は銀行承認済ステータスで可能です。</p>
+    {% endif %}
+</div>
+
+{% if transfer_logs %}
+<div class="card mt-2">
+    <h2>出力履歴</h2>
+    <table>
+        <thead><tr><th>ファイル名</th><th>件数</th><th class="number">合計金額</th><th>出力者</th><th>出力日時</th></tr></thead>
+        <tbody>
+        {% for t in transfer_logs %}
+        <tr>
+            <td>{{ t.file_name }}</td>
+            <td>{{ t.total_count }}</td>
+            <td class="number">{{ '{:,.0f}'.format(t.total_amount) }}</td>
+            <td>{{ t.exported_by_name }}</td>
+            <td>{{ t.exported_at }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

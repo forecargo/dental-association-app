@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}個人明細一覧{% endblock %}
+{% block content %}
+<div class="page-header"><h1>個人明細一覧</h1></div>
+<div class="card">
+    <table>
+        <thead><tr><th>対象年月</th><th>歯科医師会</th><th class="number">診療報酬額</th><th class="number">控除合計</th><th class="number">最終振込額</th><th>ステータス</th><th></th></tr></thead>
+        <tbody>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.year_month }}</td>
+            <td>{{ r.association_name }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.reward_amount) }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.total_deduction) }}</td>
+            <td class="number"><strong>{{ '{:,.0f}'.format(r.net_transfer_amount) }}</strong></td>
+            <td><span class="badge badge-{{ r.status }}">{{ status_labels.get(r.status, r.status) }}</span></td>
+            <td><a href="{{ url_for('main.my_settlement_detail', period_id=r.settlement_period_id) }}" class="btn btn-sm btn-primary">詳細</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

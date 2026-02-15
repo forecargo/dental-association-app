@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}精算履歴{% endblock %}
+{% block content %}
+<div class="page-header"><h1>精算履歴</h1></div>
+<div class="card">
+    <table>
+        <thead><tr><th>対象年月</th><th>歯科医師会</th><th>ステータス</th><th></th></tr></thead>
+        <tbody>
+        {% for s in settlements %}
+        <tr>
+            <td>{{ s.year_month }}</td>
+            <td>{{ s.association_name }}</td>
+            <td><span class="badge badge-{{ s.status }}">{{ status_labels.get(s.status, s.status) }}</span></td>
+            <td>
+                {% if current_user.role != 'dentist' %}
+                <a href="{{ url_for('settlements.results', id=s.id) }}" class="btn btn-sm btn-secondary">結果</a>
+                {% endif %}
+                <a href="{{ url_for('reports.reports_page', id=s.id) }}" class="btn btn-sm btn-secondary">帳票</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}歯科医{% if dentist %}編集{% else %}新規登録{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>歯科医{% if dentist %}編集{% else %}新規登録{% endif %} - {{ association.name }}</h1>
+    <a href="{{ url_for('dentists.list_dentists', association_id=association.id) }}" class="btn btn-secondary">戻る</a>
+</div>
+<div class="card">
+    <form method="POST">
+        <div class="form-group"><label>歯科医コード</label><input type="text" name="code" value="{{ dentist.code if dentist else '' }}" required></div>
+        <div class="form-group"><label>氏名</label><input type="text" name="name" value="{{ dentist.name if dentist else '' }}" required></div>
+        <div class="form-group"><label>カナ</label><input type="text" name="name_kana" value="{{ dentist.name_kana if dentist else '' }}"></div>
+        <div class="form-group"><label>医院名</label><input type="text" name="clinic_name" value="{{ dentist.clinic_name if dentist else '' }}"></div>
+        <div class="form-group"><label>振込先銀行コード</label><input type="text" name="bank_code" value="{{ dentist.bank_code if dentist else '' }}" maxlength="4"></div>
+        <div class="form-group"><label>振込先支店コード</label><input type="text" name="branch_code" value="{{ dentist.branch_code if dentist else '' }}" maxlength="3"></div>
+        <div class="form-group"><label>預金種目</label>
+            <select name="account_type">
+                <option value="普通" {% if dentist and dentist.account_type == '普通' %}selected{% endif %}>普通</option>
+                <option value="当座" {% if dentist and dentist.account_type == '当座' %}selected{% endif %}>当座</option>
+            </select>
+        </div>
+        <div class="form-group"><label>口座番号</label><input type="text" name="account_number" value="{{ dentist.account_number if dentist else '' }}" maxlength="7"></div>
+        <div class="form-group"><label>口座名義(カナ)</label><input type="text" name="account_holder" value="{{ dentist.account_holder if dentist else '' }}"></div>
+        <div class="form-group"><label>郵便番号</label><input type="text" name="postal_code" value="{{ dentist.postal_code if dentist else '' }}"></div>
+        <div class="form-group"><label>住所</label><input type="text" name="address" value="{{ dentist.address if dentist else '' }}"></div>
+        {% if dentist %}
+        <div class="form-group"><label><input type="checkbox" name="is_active" {% if dentist.is_active %}checked{% endif %}> 有効</label></div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">{% if dentist %}更新{% else %}登録{% endif %}</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}歯科医師会一覧{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>歯科医師会一覧</h1>
+    {% if current_user.role == 'bank_admin' %}
+    <a href="{{ url_for('associations.create_association') }}" class="btn btn-primary">新規作成</a>
+    {% endif %}
+</div>
+<div class="card">
+    <table>
+        <thead><tr><th>コード</th><th>名称</th><th>銀行</th><th>支店</th><th>口座番号</th><th>状態</th><th></th></tr></thead>
+        <tbody>
+        {% for a in associations %}
+        <tr>
+            <td>{{ a.code }}</td>
+            <td><a href="{{ url_for('associations.view_association', id=a.id) }}">{{ a.name }}</a></td>
+            <td>{{ a.bank_code or '-' }}</td>
+            <td>{{ a.branch_code or '-' }}</td>
+            <td>{{ a.account_number or '-' }}</td>
+            <td>{% if a.is_active %}有効{% else %}無効{% endif %}</td>
+            <td>
+                <a href="{{ url_for('dentists.list_dentists', association_id=a.id) }}" class="btn btn-sm btn-secondary">歯科医</a>
+                <a href="{{ url_for('associations.fee_rules', id=a.id) }}" class="btn btn-sm btn-secondary">会費</a>
+                {% if current_user.role == 'bank_admin' %}
+                <a href="{{ url_for('associations.edit_association', id=a.id) }}" class="btn btn-sm btn-warning">編集</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

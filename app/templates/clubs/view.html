@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ club.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>{{ club.name }}</h1>
+    <a href="{{ url_for('clubs.list_clubs') }}" class="btn btn-secondary">戻る</a>
+</div>
+<div class="card">
+    <table>
+        <tr><th>歯科医師会</th><td>{{ club.association_name }}</td></tr>
+        <tr><th>主宰者</th><td>{{ club.owner_name }}</td></tr>
+        <tr><th>状態</th><td>{% if club.is_active %}有効{% else %}無効{% endif %}</td></tr>
+    </table>
+</div>
+
+<div class="card mt-2">
+    <h2>メンバー</h2>
+    {% if current_user.role == 'dentist' and current_user.dentist_id == club.owner_dentist_id and available_dentists %}
+    <form method="POST" action="{{ url_for('clubs.add_member', id=club.id) }}" class="mb-2">
+        <div class="form-inline">
+            <div class="form-group">
+                <select name="dentist_id" required>
+                    <option value="">メンバーを選択</option>
+                    {% for d in available_dentists %}<option value="{{ d.id }}">{{ d.code }} - {{ d.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">追加</button>
+        </div>
+    </form>
+    {% endif %}
+    <table>
+        <thead><tr><th>コード</th><th>氏名</th><th>加入日</th><th>状態</th><th></th></tr></thead>
+        <tbody>
+        {% for m in members %}
+        <tr>
+            <td>{{ m.dentist_code }}</td>
+            <td>{{ m.dentist_name }}</td>
+            <td>{{ m.joined_at }}</td>
+            <td>{% if m.is_active %}有効{% else %}脱退{% endif %}</td>
+            <td>
+                {% if current_user.role == 'dentist' and current_user.dentist_id == club.owner_dentist_id and m.is_active %}
+                <form method="POST" action="{{ url_for('clubs.remove_member', id=club.id, member_id=m.id) }}" style="display:inline">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('除外しますか？')">除外</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card mt-2">
+    <h2>会費設定</h2>
+    {% if current_user.role == 'dentist' and current_user.dentist_id == club.owner_dentist_id %}
+    <form method="POST" action="{{ url_for('clubs.add_fee', id=club.id) }}" class="mb-2">
+        <div class="form-inline">
+            <div class="form-group"><label>月額会費</label><input type="number" name="fee_amount" step="1" required></div>
+            <div class="form-group"><label>適用開始</label><input type="text" name="effective_from" placeholder="2026-01"></div>
+            <div class="form-group"><label>適用終了</label><input type="text" name="effective_to" placeholder="2026-12"></div>
+            <button type="submit" class="btn btn-primary btn-sm">設定</button>
+        </div>
+    </form>
+    {% endif %}
+    <table>
+        <thead><tr><th>月額</th><th>適用開始</th><th>適用終了</th><th></th></tr></thead>
+        <tbody>
+        {% for f in fees %}
+        <tr>
+            <td>{{ '{:,.0f}'.format(f.fee_amount) }}円</td>
+            <td>{{ f.effective_from or '-' }}</td>
+            <td>{{ f.effective_to or '-' }}</td>
+            <td>
+                {% if current_user.role == 'dentist' and current_user.dentist_id == club.owner_dentist_id %}
+                <form method="POST" action="{{ url_for('clubs.delete_fee', id=club.id, fee_id=f.id) }}" style="display:inline">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('削除しますか？')">削除</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ association.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>{{ association.name }}</h1>
+    <div>
+        <a href="{{ url_for('dentists.list_dentists', association_id=association.id) }}" class="btn btn-primary">歯科医一覧</a>
+        <a href="{{ url_for('associations.fee_rules', id=association.id) }}" class="btn btn-secondary">会費ルール</a>
+        {% if current_user.role == 'bank_admin' %}
+        <a href="{{ url_for('associations.edit_association', id=association.id) }}" class="btn btn-warning">編集</a>
+        {% endif %}
+    </div>
+</div>
+<div class="card">
+    <table>
+        <tr><th>コード</th><td>{{ association.code }}</td></tr>
+        <tr><th>銀行コード</th><td>{{ association.bank_code or '-' }}</td></tr>
+        <tr><th>支店コード</th><td>{{ association.branch_code or '-' }}</td></tr>
+        <tr><th>預金種目</th><td>{{ association.account_type or '-' }}</td></tr>
+        <tr><th>口座番号</th><td>{{ association.account_number or '-' }}</td></tr>
+        <tr><th>口座名義</th><td>{{ association.account_holder or '-' }}</td></tr>
+        <tr><th>住所</th><td>{{ association.postal_code or '' }} {{ association.address or '-' }}</td></tr>
+        <tr><th>電話</th><td>{{ association.tel or '-' }}</td></tr>
+        <tr><th>所属歯科医数</th><td>{{ dentists_count }}</td></tr>
+    </table>
+</div>
+{% if fee_rules %}
+<div class="card mt-2">
+    <h2>会費ルール</h2>
+    <table>
+        <thead><tr><th>名称</th><th>種別</th><th>金額/率</th><th>適用期間</th></tr></thead>
+        <tbody>
+        {% for r in fee_rules %}
+        <tr>
+            <td>{{ r.name }}</td>
+            <td>{% if r.fee_type == 'fixed' %}定額{% elif r.fee_type == 'rate' %}定率{% else %}段階{% endif %}</td>
+            <td>{% if r.fee_type == 'fixed' %}{{ '{:,.0f}'.format(r.fee_value) }}円{% elif r.fee_type == 'rate' %}{{ (r.fee_value * 100)|round(2) }}%{% else %}段階設定{% endif %}</td>
+            <td>{{ r.effective_from or '-' }} 〜 {{ r.effective_to or '-' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

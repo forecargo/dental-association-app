@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}控除計算{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>控除計算: {{ period.association_name }} {{ period.year_month }}</h1>
+    <a href="{{ url_for('settlements.view_settlement', id=period.id) }}" class="btn btn-secondary">戻る</a>
+</div>
+
+<div class="card">
+    <p>ステータス: <span class="badge badge-{{ period.status }}">{{ status_labels.get(period.status, period.status) }}</span></p>
+    {% if period.status in ('imported', 'calculated') %}
+    <form method="POST">
+        <button type="submit" class="btn btn-warning" onclick="return confirm('控除計算を実行しますか？既存の計算結果は上書きされます。')">控除計算実行</button>
+    </form>
+    {% endif %}
+</div>
+
+{% if results %}
+<div class="card mt-2">
+    <h2>計算結果</h2>
+    <table>
+        <thead><tr><th>コード</th><th>氏名</th><th class="number">診療報酬額</th><th class="number">控除合計</th><th class="number">差引額</th><th class="number">徴収額</th><th class="number">最終振込額</th></tr></thead>
+        <tbody>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.dentist_code }}</td><td>{{ r.dentist_name }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.reward_amount) }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.total_deduction) }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.transfer_amount) }}</td>
+            <td class="number">{% if r.club_income %}{{ '{:,.0f}'.format(r.club_income) }}{% else %}-{% endif %}</td>
+            <td class="number"><strong>{{ '{:,.0f}'.format(r.net_transfer_amount) }}</strong></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <div class="btn-group">
+        <a href="{{ url_for('settlements.results', id=period.id) }}" class="btn btn-secondary">詳細結果</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

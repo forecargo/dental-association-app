@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}控除結果一覧{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>控除結果: {{ period.association_name }} {{ period.year_month }}</h1>
+    <div>
+        <a href="{{ url_for('settlements.view_settlement', id=period.id) }}" class="btn btn-secondary">戻る</a>
+        <a href="{{ url_for('reports.reports_page', id=period.id) }}" class="btn btn-primary">帳票出力</a>
+    </div>
+</div>
+<div class="card">
+    <p>ステータス: <span class="badge badge-{{ period.status }}">{{ status_labels.get(period.status, period.status) }}</span></p>
+    <table>
+        <thead><tr><th>コード</th><th>氏名</th><th class="number">診療報酬額</th><th class="number">控除合計</th><th class="number">差引額</th><th class="number">徴収額</th><th class="number">最終振込額</th><th></th></tr></thead>
+        <tbody>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.dentist_code }}</td><td>{{ r.dentist_name }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.reward_amount) }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.total_deduction) }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.transfer_amount) }}</td>
+            <td class="number">{% if r.club_income %}{{ '{:,.0f}'.format(r.club_income) }}{% else %}-{% endif %}</td>
+            <td class="number"><strong>{{ '{:,.0f}'.format(r.net_transfer_amount) }}</strong></td>
+            <td><a href="{{ url_for('settlements.result_detail', id=period.id, dentist_id=r.dentist_id) }}" class="btn btn-sm btn-secondary">明細</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

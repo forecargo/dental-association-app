@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}歯科医師会{% if association %}編集{% else %}新規作成{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>歯科医師会{% if association %}編集{% else %}新規作成{% endif %}</h1>
+    <a href="{{ url_for('associations.list_associations') }}" class="btn btn-secondary">戻る</a>
+</div>
+<div class="card">
+    <form method="POST" action="{% if association %}{{ url_for('associations.edit_association', id=association.id) }}{% else %}{{ url_for('associations.create_association') }}{% endif %}">
+        <div class="form-group"><label>コード</label><input type="text" name="code" value="{{ association.code if association else '' }}" required></div>
+        <div class="form-group"><label>名称</label><input type="text" name="name" value="{{ association.name if association else '' }}" required></div>
+        <div class="form-group"><label>銀行コード(4桁)</label><input type="text" name="bank_code" value="{{ association.bank_code if association else '' }}" maxlength="4"></div>
+        <div class="form-group"><label>支店コード(3桁)</label><input type="text" name="branch_code" value="{{ association.branch_code if association else '' }}" maxlength="3"></div>
+        <div class="form-group"><label>預金種目</label>
+            <select name="account_type">
+                <option value="普通" {% if association and association.account_type == '普通' %}selected{% endif %}>普通</option>
+                <option value="当座" {% if association and association.account_type == '当座' %}selected{% endif %}>当座</option>
+            </select>
+        </div>
+        <div class="form-group"><label>口座番号(7桁)</label><input type="text" name="account_number" value="{{ association.account_number if association else '' }}" maxlength="7"></div>
+        <div class="form-group"><label>口座名義(カナ)</label><input type="text" name="account_holder" value="{{ association.account_holder if association else '' }}"></div>
+        <div class="form-group"><label>郵便番号</label><input type="text" name="postal_code" value="{{ association.postal_code if association else '' }}"></div>
+        <div class="form-group"><label>住所</label><input type="text" name="address" value="{{ association.address if association else '' }}"></div>
+        <div class="form-group"><label>電話番号</label><input type="text" name="tel" value="{{ association.tel if association else '' }}"></div>
+        {% if association %}
+        <div class="form-group"><label><input type="checkbox" name="is_active" {% if association.is_active %}checked{% endif %}> 有効</label></div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">{% if association %}更新{% else %}作成{% endif %}</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}会費ルール - {{ association.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>会費ルール: {{ association.name }}</h1>
+    <a href="{{ url_for('associations.view_association', id=association.id) }}" class="btn btn-secondary">戻る</a>
+</div>
+
+{% if current_user.role in ('bank_admin', 'association_staff') %}
+<div class="card">
+    <h2>会費ルール追加</h2>
+    <form method="POST" action="{{ url_for('associations.fee_rule_create', id=association.id) }}">
+        <div class="form-inline">
+            <div class="form-group"><label>名称</label><input type="text" name="name" required></div>
+            <div class="form-group"><label>種別</label>
+                <select name="fee_type"><option value="fixed">定額</option><option value="rate">定率</option><option value="tiered">段階</option></select>
+            </div>
+            <div class="form-group"><label>金額/率</label><input type="number" name="fee_value" step="any" value="0"></div>
+            <div class="form-group"><label>段階設定(JSON)</label><input type="text" name="tier_config" placeholder='[{"up_to":500000,"rate":0.01}]'></div>
+            <div class="form-group"><label>表示順</label><input type="number" name="sort_order" value="0"></div>
+            <div class="form-group"><label>適用開始(YYYY-MM)</label><input type="text" name="effective_from" placeholder="2026-01"></div>
+            <div class="form-group"><label>適用終了(YYYY-MM)</label><input type="text" name="effective_to" placeholder="2026-12"></div>
+            <button type="submit" class="btn btn-primary">追加</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<div class="card mt-2">
+    <h2>現在のルール</h2>
+    <table>
+        <thead><tr><th>名称</th><th>種別</th><th>金額/率</th><th>段階設定</th><th>表示順</th><th>適用期間</th><th></th></tr></thead>
+        <tbody>
+        {% for r in rules %}
+        <tr>
+            <td>{{ r.name }}</td>
+            <td>{% if r.fee_type == 'fixed' %}定額{% elif r.fee_type == 'rate' %}定率{% else %}段階{% endif %}</td>
+            <td>{% if r.fee_type == 'fixed' %}{{ '{:,.0f}'.format(r.fee_value) }}{% elif r.fee_type == 'rate' %}{{ (r.fee_value * 100)|round(2) }}%{% else %}-{% endif %}</td>
+            <td style="font-size:11px">{{ r.tier_config or '-' }}</td>
+            <td>{{ r.sort_order }}</td>
+            <td>{{ r.effective_from or '-' }} 〜 {{ r.effective_to or '-' }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('associations.fee_rule_delete', id=association.id, rule_id=r.id) }}" style="display:inline">
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('削除しますか？')">削除</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

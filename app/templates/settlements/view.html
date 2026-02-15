@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}精算 {{ period.year_month }} - {{ period.association_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>精算期間: {{ period.association_name }} {{ period.year_month }}</h1>
+    <a href="{{ url_for('settlements.list_settlements') }}" class="btn btn-secondary">戻る</a>
+</div>
+<div class="card">
+    <table>
+        <tr><th>ステータス</th><td><span class="badge badge-{{ period.status }}">{{ status_labels.get(period.status, period.status) }}</span></td></tr>
+        <tr><th>作成日</th><td>{{ period.created_at }}</td></tr>
+        <tr><th>更新日</th><td>{{ period.updated_at }}</td></tr>
+    </table>
+    <div class="btn-group">
+        {% if current_user.role == 'bank_admin' and period.status in ('draft', 'imported') %}
+        <a href="{{ url_for('settlements.import_rewards', id=period.id) }}" class="btn btn-primary">診療報酬取込</a>
+        {% endif %}
+        {% if current_user.role == 'bank_admin' and period.status in ('imported', 'calculated') %}
+        <a href="{{ url_for('settlements.calculate', id=period.id) }}" class="btn btn-warning">控除計算</a>
+        {% endif %}
+        <a href="{{ url_for('settlements.results', id=period.id) }}" class="btn btn-secondary">控除結果</a>
+        <a href="{{ url_for('reports.reports_page', id=period.id) }}" class="btn btn-secondary">帳票</a>
+        {% if current_user.role == 'bank_admin' and period.status == 'bank_approved' %}
+        <a href="{{ url_for('transfers.transfer_page', id=period.id) }}" class="btn btn-success">振込データ出力</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if rewards %}
+<div class="card mt-2">
+    <h2>診療報酬データ ({{ rewards|length }}件)</h2>
+    <table>
+        <thead><tr><th>コード</th><th>氏名</th><th class="number">診療報酬額</th><th>取込元</th></tr></thead>
+        <tbody>
+        {% for r in rewards %}
+        <tr><td>{{ r.dentist_code }}</td><td>{{ r.dentist_name }}</td><td class="number">{{ '{:,.0f}'.format(r.reward_amount) }}</td><td>{{ r.import_source }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if import_logs %}
+<div class="card mt-2">
+    <h2>インポート履歴</h2>
+    <table>
+        <thead><tr><th>ファイル名</th><th>総件数</th><th>成功</th><th>エラー</th><th>日時</th></tr></thead>
+        <tbody>
+        {% for log in import_logs %}
+        <tr><td>{{ log.file_name }}</td><td>{{ log.total_records }}</td><td>{{ log.success_records }}</td><td>{{ log.error_records }}</td><td>{{ log.created_at }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}銀行承認{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>銀行承認: {{ period.association_name }} {{ period.year_month }}</h1>
+    <a href="{{ url_for('settlements.list_settlements') }}" class="btn btn-secondary">戻る</a>
+</div>
+
+<div class="card">
+    <p>ステータス: <span class="badge badge-{{ period.status }}">{{ status_labels.get(period.status, period.status) }}</span></p>
+
+    {% if period.status == 'association_approved' %}
+    <form method="POST">
+        <input type="hidden" name="action" value="submit">
+        <button type="submit" class="btn btn-primary">銀行確認に提出</button>
+    </form>
+    {% elif period.status == 'bank_reviewing' %}
+    <form method="POST">
+        <div class="form-group"><label>コメント</label><textarea name="comment" rows="3"></textarea></div>
+        <div class="btn-group">
+            <button type="submit" name="action" value="approve" class="btn btn-success" onclick="return confirm('承認しますか？')">承認</button>
+            <button type="submit" name="action" value="reject" class="btn btn-danger" onclick="return confirm('差戻しますか？')">差戻し</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+
+{% if results %}
+<div class="card mt-2">
+    <h2>控除結果</h2>
+    <table>
+        <thead><tr><th>コード</th><th>氏名</th><th class="number">診療報酬額</th><th class="number">控除合計</th><th class="number">最終振込額</th></tr></thead>
+        <tbody>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.dentist_code }}</td><td>{{ r.dentist_name }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.reward_amount) }}</td>
+            <td class="number">{{ '{:,.0f}'.format(r.total_deduction) }}</td>
+            <td class="number"><strong>{{ '{:,.0f}'.format(r.net_transfer_amount) }}</strong></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if approvals %}
+<div class="card mt-2">
+    <h2>承認履歴</h2>
+    <table>
+        <thead><tr><th>種別</th><th>アクション</th><th>担当者</th><th>コメント</th><th>日時</th></tr></thead>
+        <tbody>
+        {% for a in approvals %}
+        <tr>
+            <td>{% if a.approval_type == 'association' %}医師会{% else %}銀行{% endif %}</td>
+            <td>{% if a.action == 'approve' %}承認{% else %}差戻{% endif %}</td>
+            <td>{{ a.display_name }}</td><td>{{ a.comment or '-' }}</td><td>{{ a.created_at }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}会{% if club %}編集{% else %}新規作成{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>会{% if club %}編集{% else %}新規作成{% endif %}</h1>
+    <a href="{{ url_for('clubs.list_clubs') }}" class="btn btn-secondary">戻る</a>
+</div>
+<div class="card">
+    <form method="POST">
+        <div class="form-group"><label>会の名称</label><input type="text" name="name" value="{{ club.name if club else '' }}" required></div>
+        {% if club %}
+        <div class="form-group"><label><input type="checkbox" name="is_active" {% if club.is_active %}checked{% endif %}> 有効</label></div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">{% if club %}更新{% else %}作成{% endif %}</button>
+    </form>
+</div>
+{% endblock %}

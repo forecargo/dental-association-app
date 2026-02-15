@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}精算管理{% endblock %}
+{% block content %}
+<div class="page-header"><h1>精算管理</h1></div>
+
+{% if current_user.role == 'bank_admin' %}
+<div class="card">
+    <h2>新規精算期間作成</h2>
+    <form method="POST" action="{{ url_for('settlements.create_settlement') }}">
+        <div class="form-inline">
+            <div class="form-group"><label>歯科医師会</label>
+                <select name="association_id" required>
+                    {% for a in associations %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group"><label>対象年月</label><input type="month" name="year_month" required></div>
+            <button type="submit" class="btn btn-primary">作成</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<div class="card mt-2">
+    <h2>精算期間一覧</h2>
+    <table>
+        <thead><tr><th>対象年月</th><th>歯科医師会</th><th>ステータス</th><th>更新日</th><th></th></tr></thead>
+        <tbody>
+        {% for s in settlements %}
+        <tr>
+            <td>{{ s.year_month }}</td>
+            <td>{{ s.association_name }}</td>
+            <td><span class="badge badge-{{ s.status }}">{{ status_labels.get(s.status, s.status) }}</span></td>
+            <td>{{ s.updated_at }}</td>
+            <td>
+                <a href="{{ url_for('settlements.view_settlement', id=s.id) }}" class="btn btn-sm btn-secondary">詳細</a>
+                {% if current_user.role == 'bank_admin' and s.status in ('draft', 'imported') %}
+                <a href="{{ url_for('settlements.import_rewards', id=s.id) }}" class="btn btn-sm btn-primary">取込</a>
+                {% endif %}
+                {% if current_user.role == 'bank_admin' and s.status in ('imported', 'calculated') %}
+                <a href="{{ url_for('settlements.calculate', id=s.id) }}" class="btn btn-sm btn-warning">計算</a>
+                {% endif %}
+                {% if s.status in ('calculated', 'association_reviewing') and current_user.role == 'association_staff' %}
+                <a href="{{ url_for('settlements.approve_association', id=s.id) }}" class="btn btn-sm btn-success">医師会承認</a>
+                {% endif %}
+                {% if s.status in ('association_approved', 'bank_reviewing') and current_user.role == 'bank_admin' %}
+                <a href="{{ url_for('settlements.approve_bank', id=s.id) }}" class="btn btn-sm btn-success">銀行承認</a>
+                {% endif %}
+                {% if s.status == 'bank_approved' and current_user.role == 'bank_admin' %}
+                <a href="{{ url_for('transfers.transfer_page', id=s.id) }}" class="btn btn-sm btn-primary">振込出力</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

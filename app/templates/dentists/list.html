@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}歯科医一覧 - {{ association.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>歯科医一覧: {{ association.name }}</h1>
+    <div>
+        <a href="{{ url_for('dentists.create_dentist', association_id=association.id) }}" class="btn btn-primary">新規登録</a>
+        <a href="{{ url_for('associations.view_association', id=association.id) }}" class="btn btn-secondary">戻る</a>
+    </div>
+</div>
+<div class="card">
+    <table>
+        <thead><tr><th>コード</th><th>氏名</th><th>カナ</th><th>医院名</th><th>銀行</th><th>口座番号</th><th>状態</th><th></th></tr></thead>
+        <tbody>
+        {% for d in dentists %}
+        <tr>
+            <td>{{ d.code }}</td>
+            <td>{{ d.name }}</td>
+            <td>{{ d.name_kana or '-' }}</td>
+            <td>{{ d.clinic_name or '-' }}</td>
+            <td>{{ d.bank_code or '-' }}/{{ d.branch_code or '-' }}</td>
+            <td>{{ d.account_number or '-' }}</td>
+            <td>{% if d.is_active %}有効{% else %}無効{% endif %}</td>
+            <td><a href="{{ url_for('dentists.edit_dentist', association_id=association.id, id=d.id) }}" class="btn btn-sm btn-warning">編集</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

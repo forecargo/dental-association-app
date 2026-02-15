@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}控除明細 {{ detail.dentist_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>控除明細: {{ detail.dentist_name }} ({{ detail.dentist_code }})</h1>
+    <a href="{{ url_for('settlements.results', id=period.id) }}" class="btn btn-secondary">戻る</a>
+</div>
+<div class="card">
+    <h2>{{ period.association_name }} {{ period.year_month }}分</h2>
+    {% if detail.clinic_name %}<p>医院名: {{ detail.clinic_name }}</p>{% endif %}
+    <table>
+        <tr><th>診療報酬額</th><td class="number">{{ '{:,.0f}'.format(detail.reward_amount) }}</td></tr>
+        {% for item in items %}
+        <tr>
+            <th>控除: {{ item.item_name }}{% if item.beneficiary_name %}（徴収先: {{ item.beneficiary_name }}）{% endif %}</th>
+            <td class="number">{{ '{:,.0f}'.format(item.amount) }}</td>
+        </tr>
+        {% endfor %}
+        <tr><th>控除合計</th><td class="number">{{ '{:,.0f}'.format(detail.total_deduction) }}</td></tr>
+        <tr><th>差引振込額</th><td class="number">{{ '{:,.0f}'.format(detail.transfer_amount) }}</td></tr>
+        {% if detail.club_income > 0 %}
+        <tr><th>会費徴収額（加算）</th><td class="number">{{ '{:,.0f}'.format(detail.club_income) }}</td></tr>
+        {% endif %}
+        <tr style="background:#e8f5e9"><th>最終振込額</th><td class="number"><strong>{{ '{:,.0f}'.format(detail.net_transfer_amount) }}</strong></td></tr>
+    </table>
+</div>
+{% endblock %}

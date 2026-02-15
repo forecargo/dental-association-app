@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}歯科医師会診療報酬精算システム{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <a href="{{ url_for('main.dashboard') }}">歯科医師会精算システム</a>
+        </div>
+        <div class="navbar-menu">
+            {% if current_user.role == 'bank_admin' %}
+            <a href="{{ url_for('associations.list_associations') }}">歯科医師会管理</a>
+            <a href="{{ url_for('settlements.list_settlements') }}">精算管理</a>
+            <a href="{{ url_for('main.history') }}">精算履歴</a>
+            <a href="{{ url_for('main.user_list') }}">ユーザー管理</a>
+            {% elif current_user.role == 'association_staff' %}
+            <a href="{{ url_for('associations.view_association', id=current_user.association_id) }}">歯科医師会</a>
+            <a href="{{ url_for('dentists.list_dentists', association_id=current_user.association_id) }}">歯科医管理</a>
+            <a href="{{ url_for('clubs.list_clubs') }}">会管理</a>
+            <a href="{{ url_for('settlements.list_settlements') }}">精算管理</a>
+            <a href="{{ url_for('main.history') }}">精算履歴</a>
+            <a href="{{ url_for('main.user_list') }}">ユーザー管理</a>
+            {% elif current_user.role == 'dentist' %}
+            <a href="{{ url_for('clubs.list_clubs') }}">会管理</a>
+            <a href="{{ url_for('main.my_settlements') }}">個人明細</a>
+            {% endif %}
+        </div>
+        <div class="navbar-user">
+            <span>{{ current_user.display_name }}
+                ({% if current_user.role == 'bank_admin' %}銀行管理者{% elif current_user.role == 'association_staff' %}医師会事務{% else %}歯科医{% endif %})</span>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-sm">ログアウト</a>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
